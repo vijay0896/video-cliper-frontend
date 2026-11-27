@@ -12,6 +12,7 @@ import {
   Film,
   Image as ImageIcon,
   Layers,
+  PenTool,
   Loader2,
   Download,
   RotateCcw,
@@ -38,16 +39,23 @@ const DURATION_OPTIONS = [
 
 const GENERATION_MODES = [
   {
+    id: 'sketch',
+    title: 'Sketch Animated',
+    badge: '100% Free · Explainer',
+    icon: PenTool,
+    desc: 'Whiteboard hand-drawn animated diagrams + Gemini 3.8 TTS + captions. Zero Paid API needed!',
+  },
+  {
     id: 'storyboard',
     title: 'Storyboard Motion',
-    badge: 'Fast · Budget',
+    badge: 'Paid Tier',
     icon: ImageIcon,
     desc: 'Nano Banana 2.1 9:16 visuals + smooth Zoom/Pan motion + Gemini 3.8 TTS voiceover.',
   },
   {
     id: 'hybrid',
     title: 'Hybrid Hook',
-    badge: 'Recommended',
+    badge: 'Paid Tier',
     icon: Layers,
     desc: 'Scene 1 AI video hook (Omni 1.2 Flash) + Storyboard motion scenes + TTS voiceover.',
   },
@@ -61,6 +69,8 @@ const GENERATION_MODES = [
 ];
 
 const VISUAL_STYLE_OPTIONS = [
+  { value: 'whiteboard', label: 'Whiteboard Sketch Paper' },
+  { value: 'blueprint', label: 'Dark Tech Blueprint' },
   { value: 'cinematic', label: 'Cinematic Film' },
   { value: 'realistic', label: 'Realistic Photography' },
   { value: 'dark_doc', label: 'Dark Documentary' },
@@ -95,8 +105,8 @@ export default function AiReelsPage() {
   // Core Reel Inputs
   const [script, setScript] = useState('');
   const [durationSeconds, setDurationSeconds] = useState(45);
-  const [mode, setMode] = useState('storyboard');
-  const [visualStyle, setVisualStyle] = useState('cinematic');
+  const [mode, setMode] = useState('sketch');
+  const [visualStyle, setVisualStyle] = useState('whiteboard');
   const [voiceName, setVoiceName] = useState('Puck');
   const [voiceStyle, setVoiceStyle] = useState('energetic');
   const [captions, setCaptions] = useState(true);
@@ -393,7 +403,7 @@ export default function AiReelsPage() {
           {/* Generation Mode Selector */}
           <div className="card p-4 sm:p-5 space-y-3">
             <span className="eyebrow">Video Generation Engine</span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {GENERATION_MODES.map((m) => {
                 const Icon = m.icon;
                 const active = mode === m.id;
@@ -558,6 +568,19 @@ export default function AiReelsPage() {
                       className="input-field text-xs py-1.5"
                       placeholder="Scene narration..."
                     />
+                    {scene.sketchPlan && (
+                      <div className="p-2 rounded bg-paper2 border border-rule/70 space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-ink2">
+                          <span className="text-brass font-semibold">{scene.sketchPlan.headerLabel}</span>
+                          <span className="text-muted">
+                            {(scene.sketchPlan.nodes || []).map((n) => n.label).join(' → ')}
+                          </span>
+                        </div>
+                        {scene.sketchPlan.takeaway && (
+                          <p className="text-[11px] text-muted">Takeaway: {scene.sketchPlan.takeaway}</p>
+                        )}
+                      </div>
+                    )}
                     <textarea
                       rows={2}
                       value={scene.visualPrompt}
