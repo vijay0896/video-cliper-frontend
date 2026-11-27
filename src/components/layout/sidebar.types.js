@@ -5,6 +5,7 @@
 import {
   LayoutDashboard,
   Image,
+  Clapperboard,
   Settings,
 } from 'lucide-react';
 
@@ -28,9 +29,18 @@ export const NAVIGATION_ITEMS = [
     primary: true,
   },
   {
+    id: 'ai-reels',
+    path: '/ai-reels',
+    ord: '03',
+    icon: Clapperboard,
+    label: 'AI Reels',
+    short: 'AI Reels',
+    primary: true,
+  },
+  {
     id: 'settings',
     path: '/settings',
-    ord: '03',
+    ord: '04',
     icon: Settings,
     label: 'Settings',
     short: 'Settings',

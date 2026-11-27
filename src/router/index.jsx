@@ -10,6 +10,7 @@ import { TableSkeleton } from '../components/common/TableSkeleton.jsx';
 // Code-split Lazy Loaded Pages
 const DashboardPage = lazy(() => import('../pages/Dashboard/index.jsx'));
 const ThumbnailStudioPage = lazy(() => import('../pages/ThumbnailStudio/index.jsx'));
+const AiReelsPage = lazy(() => import('../pages/AiReels/index.jsx'));
 const SettingsPage = lazy(() => import('../pages/Settings/index.jsx'));
 
 const PageFallback = () => (
@@ -40,6 +41,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<PageFallback />}>
             <ThumbnailStudioPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'ai-reels',
+        element: (
+          <Suspense fallback={<PageFallback />}>
+            <AiReelsPage />
           </Suspense>
         ),
       },
