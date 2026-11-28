@@ -1,6 +1,6 @@
 /**
  * @file src/api/aiReelsApi.js
- * @description RTK Query endpoints for Gemini AI Script-to-Reels generation.
+ * @description RTK Query endpoints for Free-Tier Tech Explainer AI Reels generation.
  */
 import { baseApi } from './baseApi.js';
 
@@ -34,6 +34,7 @@ export const aiReelsApi = baseApi.injectEndpoints({
       query: (jobId) => `/api/ai-reels/status/${jobId}`,
     }),
   }),
+  overrideExisting: false,
 });
 
 export const {
