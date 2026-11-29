@@ -9,6 +9,8 @@ import {
   Wand2,
   Mic,
   Palette,
+  Box,
+  Layers,
   Loader2,
   Download,
   RotateCcw,
@@ -48,8 +50,12 @@ export default function AiReelsPage() {
     setScript,
     durationSeconds,
     setDurationSeconds,
+    mode,
+    setMode,
     visualStyle,
     setVisualStyle,
+    dioramaEnvironment,
+    setDioramaEnvironment,
     voiceName,
     setVoiceName,
     voiceStyle,
@@ -62,6 +68,7 @@ export default function AiReelsPage() {
     scenes,
     setScenes,
     styles,
+    dioramaEnvironments,
     voices,
     voiceStyles,
     wordCount,
@@ -82,6 +89,7 @@ export default function AiReelsPage() {
     handleBuildStoryboard,
     handleSceneFieldEdit,
     handleMotionPlanEdit,
+    handleDioramaPlanEdit,
     handleGenerateReel,
     handleReset,
   } = useAiReelsStudio();
@@ -228,52 +236,148 @@ export default function AiReelsPage() {
             </div>
           </div>
 
-          {/* Visual Theme & Free Edge TTS Voice */}
+          {/* Reel Animation Style (2D vs 3D Engine Mode Selector) */}
+          <div className="card p-4 sm:p-5 space-y-3">
+            <span className="eyebrow flex items-center gap-1.5">
+              <Box size={12} className="text-brass" />
+              Reel Animation Style (100% Free)
+            </span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                disabled={isRunning}
+                onClick={() => setMode('tech_explainer')}
+                className={`text-left p-3.5 rounded-card border transition-all cursor-pointer space-y-1.5 ${
+                  mode === 'tech_explainer'
+                    ? 'border-brass bg-brass/10'
+                    : 'border-rule bg-paper hover:border-rule2'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <Layers size={13} className="text-brass" />
+                    2D Card Explainer
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted leading-snug">
+                  Stacked UI cards, flowcharts & tables · Fast render
+                </p>
+              </button>
+
+              <button
+                type="button"
+                disabled={isRunning}
+                onClick={() => setMode('isometric_3d')}
+                className={`text-left p-3.5 rounded-card border transition-all cursor-pointer space-y-1.5 ${
+                  mode === 'isometric_3d'
+                    ? 'border-brass bg-brass/10'
+                    : 'border-rule bg-paper hover:border-rule2'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <Box size={13} className="text-brass" />
+                    3D Isometric Diorama
+                  </span>
+                  <span className="badge-brass text-[9.5px] py-0.5 px-1.5">NEW · 3D WORLD</span>
+                </div>
+                <p className="text-[11px] text-muted leading-snug">
+                  Low-poly 3D stage, moving packets/buckets & floating HUD
+                </p>
+              </button>
+            </div>
+          </div>
+
+          {/* Visual Theme (2D) or Diorama Environment (3D) + AI Voice */}
           <div className="card p-4 sm:p-5 space-y-4">
             <span className="eyebrow flex items-center gap-1.5">
               <Palette size={12} className="text-brass" />
-              Visual Theme (100% Free · Remotion)
+              {mode === 'isometric_3d'
+                ? 'Diorama Environment (3D Three.js Stage)'
+                : 'Visual Theme (100% Free · Remotion)'}
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              {styles.map((theme) => {
-                const active = visualStyle === theme.id;
-                const swatches =
-                  Array.isArray(theme.swatches) && theme.swatches.length > 0
-                    ? theme.swatches
-                    : [theme.bg, theme.accentPrimary, theme.accentSecondary];
-                return (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    disabled={isRunning}
-                    onClick={() => setVisualStyle(theme.id)}
-                    className={`text-left p-3 rounded-card border transition-all cursor-pointer space-y-2 ${
-                      active
-                        ? 'border-brass bg-brass/10'
-                        : 'border-rule bg-paper hover:border-rule2'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {swatches.map((hex, sIdx) => (
-                        <span
-                          key={sIdx}
-                          className="w-4 h-4 rounded-full"
-                          style={{
-                            backgroundColor: hex,
-                            border: '1px solid rgba(255, 255, 255, 0.35)',
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-ink">{theme.label}</p>
-                      <p className="text-[11px] text-muted leading-snug">{theme.subtitle}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            {mode === 'isometric_3d' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {dioramaEnvironments.map((envTheme) => {
+                  const active = dioramaEnvironment === envTheme.id;
+                  const swatches = Array.isArray(envTheme.swatches)
+                    ? envTheme.swatches
+                    : ['#0F1622', '#F97316', '#38BDF8'];
+                  return (
+                    <button
+                      key={envTheme.id}
+                      type="button"
+                      disabled={isRunning}
+                      onClick={() => setDioramaEnvironment(envTheme.id)}
+                      className={`text-left p-3 rounded-card border transition-all cursor-pointer space-y-2 ${
+                        active
+                          ? 'border-brass bg-brass/10'
+                          : 'border-rule bg-paper hover:border-rule2'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        {swatches.map((hex, sIdx) => (
+                          <span
+                            key={sIdx}
+                            className="w-4 h-4 rounded-full"
+                            style={{
+                              backgroundColor: hex,
+                              border: '1px solid rgba(255, 255, 255, 0.35)',
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-ink">{envTheme.label}</p>
+                        <p className="text-[11px] text-muted leading-snug">{envTheme.subtitle}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                {styles.map((theme) => {
+                  const active = visualStyle === theme.id;
+                  const swatches =
+                    Array.isArray(theme.swatches) && theme.swatches.length > 0
+                      ? theme.swatches
+                      : [theme.bg, theme.accentPrimary, theme.accentSecondary];
+                  return (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      disabled={isRunning}
+                      onClick={() => setVisualStyle(theme.id)}
+                      className={`text-left p-3 rounded-card border transition-all cursor-pointer space-y-2 ${
+                        active
+                          ? 'border-brass bg-brass/10'
+                          : 'border-rule bg-paper hover:border-rule2'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        {swatches.map((hex, sIdx) => (
+                          <span
+                            key={sIdx}
+                            className="w-4 h-4 rounded-full"
+                            style={{
+                              backgroundColor: hex,
+                              border: '1px solid rgba(255, 255, 255, 0.35)',
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-ink">{theme.label}</p>
+                        <p className="text-[11px] text-muted leading-snug">{theme.subtitle}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-rule">
               <div>
@@ -374,10 +478,12 @@ export default function AiReelsPage() {
           {/* Editable Storyboard Review */}
           <StoryboardEditor
             scenes={scenes}
+            mode={mode}
             hookText={hookText}
             disabled={isRunning}
             onSceneFieldEdit={handleSceneFieldEdit}
             onMotionPlanEdit={handleMotionPlanEdit}
+            onDioramaPlanEdit={handleDioramaPlanEdit}
           />
         </div>
 
@@ -423,7 +529,11 @@ export default function AiReelsPage() {
                     <span className="readout shrink-0">{result?.duration}s · 1080×1920</span>
                   </div>
                   <p className="text-[11px] text-muted">
-                    {result?.sceneCount} scenes · {result?.visualStyle} · Voice: {result?.voiceName}
+                    {result?.sceneCount} scenes ·{' '}
+                    {result?.mode === 'isometric_3d'
+                      ? `${result?.dioramaEnvironment || 'midnight_city'} (3D)`
+                      : result?.visualStyle}{' '}
+                    · Voice: {result?.voiceName}
                   </p>
                 </div>
 
@@ -482,7 +592,7 @@ export default function AiReelsPage() {
                   </div>
                   <div className="p-2 rounded bg-paper border border-rule flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-brass shrink-0" />
-                    <span>Remotion 30fps Engine</span>
+                    <span>{mode === 'isometric_3d' ? 'Remotion 3D Three.js' : 'Remotion 2D Engine'}</span>
                   </div>
                   <div className="p-2 rounded bg-paper border border-rule flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-brass shrink-0" />

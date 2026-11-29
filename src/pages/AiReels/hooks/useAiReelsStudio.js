@@ -56,6 +56,27 @@ const FALLBACK_STYLES = [
   },
 ];
 
+const FALLBACK_DIORAMA_ENVIRONMENTS = [
+  {
+    id: 'midnight_city',
+    label: 'Midnight City',
+    subtitle: 'Dark Slate · Glowing Orange & Cyan Paths',
+    swatches: ['#0F1622', '#F97316', '#38BDF8'],
+  },
+  {
+    id: 'warm_studio',
+    label: 'Warm Diorama',
+    subtitle: 'Terracotta Stage · Crisp Props & Gold Tokens',
+    swatches: ['#D49A6A', '#F59E0B', '#0EA5E9'],
+  },
+  {
+    id: 'cyber_grid',
+    label: 'Cyber Blueprint',
+    subtitle: 'Deep Charcoal · Emerald & Amber Neon',
+    swatches: ['#0A0E14', '#10B981', '#F59E0B'],
+  },
+];
+
 const FALLBACK_VOICES = [
   {
     id: 'Charon',
@@ -107,7 +128,10 @@ export function useAiReelsStudio() {
   const [script, setScript] = useState('');
   const [durationSeconds, setDurationSeconds] = useState(45);
 
+  const [mode, setModeState] = useState('tech_explainer');
   const [visualStyle, setVisualStyle] = useState('dark_tech');
+  const [dioramaEnvironment, setDioramaEnvironment] = useState('midnight_city');
+  const [worldMap, setWorldMap] = useState(null);
   const [voiceName, setVoiceNameState] = useState(FALLBACK_VOICES[0].id);
   const userPickedVoiceRef = useRef(false);
   const [voiceStyle, setVoiceStyleState] = useState(FALLBACK_VOICE_STYLES[0].id);
@@ -139,6 +163,17 @@ export function useAiReelsStudio() {
     const raw = presetsData?.data?.styles;
     return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_STYLES;
   }, [presetsData]);
+
+  const dioramaEnvironments = useMemo(() => {
+    const raw = presetsData?.data?.dioramaEnvironments;
+    return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_DIORAMA_ENVIRONMENTS;
+  }, [presetsData]);
+
+  const setMode = useCallback((nextMode) => {
+    setModeState(nextMode);
+    setScenes([]);
+    setWorldMap(null);
+  }, []);
 
   const voices = useMemo(() => {
     const raw = presetsData?.data?.voices;
@@ -248,19 +283,25 @@ export function useAiReelsStudio() {
       const res = await createStoryboard({
         script: script.trim(),
         durationSeconds,
+        language,
+        mode,
         visualStyle,
+        dioramaEnvironment,
       }).unwrap();
       const data = res?.data;
       if (data?.scenes?.length) {
         setReelTitle(data.title || '');
         setHookText(data.hookText || '');
+        setWorldMap(data.worldMap || null);
         setScenes(data.scenes);
-        toast.success(`Planned ${data.scenes.length} Remotion scenes`);
+        toast.success(
+          `Planned ${data.scenes.length} ${mode === 'isometric_3d' ? '3D Isometric' : 'Remotion'} scenes`
+        );
       }
     } catch (err) {
       toast.error(err?.data?.message || 'Failed to plan storyboard');
     }
-  }, [script, durationSeconds, visualStyle, createStoryboard]);
+  }, [script, durationSeconds, language, mode, visualStyle, dioramaEnvironment, createStoryboard]);
 
   const handleSceneFieldEdit = useCallback((idx, field, value) => {
     setScenes((prev) =>
@@ -284,6 +325,34 @@ export function useAiReelsStudio() {
     );
   }, []);
 
+  const handleDioramaPlanEdit = useCallback((idx, field, value) => {
+    setScenes((prev) =>
+      prev.map((scene, i) => {
+        if (i !== idx) return scene;
+        const plan = scene.dioramaPlan || {};
+        if (field === 'hudTitle' || field === 'hudPillTag') {
+          return {
+            ...scene,
+            dioramaPlan: {
+              ...plan,
+              hudCard: {
+                ...(plan.hudCard || {}),
+                ...(field === 'hudTitle' ? { title: value } : { pillTag: value }),
+              },
+            },
+          };
+        }
+        return {
+          ...scene,
+          dioramaPlan: {
+            ...plan,
+            [field]: value,
+          },
+        };
+      })
+    );
+  }, []);
+
   const handleGenerateReel = useCallback(async () => {
     if ((!script.trim() || script.trim().length < 15) && scenes.length === 0) {
       toast.warning('Please write or generate a script first');
@@ -292,7 +361,9 @@ export function useAiReelsStudio() {
 
     setResult(null);
     setErrorMsg('');
-    setLogs(['Submitting Tech Explainer Reel job...']);
+    setLogs([
+      `Submitting ${mode === 'isometric_3d' ? '3D Isometric Diorama' : 'Tech Explainer'} Reel job...`,
+    ]);
     setProgress(5);
 
     try {
@@ -301,9 +372,12 @@ export function useAiReelsStudio() {
         title: reelTitle.trim() || undefined,
         hookText: hookText.trim() || undefined,
         scenes: scenes.length > 0 ? scenes : undefined,
+        worldMap: mode === 'isometric_3d' && worldMap ? worldMap : undefined,
         durationSeconds,
-        mode: 'tech_explainer',
+        language,
+        mode,
         visualStyle,
+        dioramaEnvironment,
         voiceName,
         voiceStyle,
         captions,
@@ -325,10 +399,14 @@ export function useAiReelsStudio() {
   }, [
     script,
     scenes,
+    worldMap,
     reelTitle,
     hookText,
     durationSeconds,
+    language,
+    mode,
     visualStyle,
+    dioramaEnvironment,
     voiceName,
     voiceStyle,
     captions,
@@ -358,8 +436,12 @@ export function useAiReelsStudio() {
     setScript,
     durationSeconds,
     setDurationSeconds,
+    mode,
+    setMode,
     visualStyle,
     setVisualStyle,
+    dioramaEnvironment,
+    setDioramaEnvironment,
     voiceName,
     setVoiceName,
     voiceStyle,
@@ -372,6 +454,7 @@ export function useAiReelsStudio() {
     scenes,
     setScenes,
     styles,
+    dioramaEnvironments,
     voices,
     voiceStyles,
     wordCount,
@@ -392,6 +475,7 @@ export function useAiReelsStudio() {
     handleBuildStoryboard,
     handleSceneFieldEdit,
     handleMotionPlanEdit,
+    handleDioramaPlanEdit,
     handleGenerateReel,
     handleReset,
   };
