@@ -57,11 +57,48 @@ const FALLBACK_STYLES = [
 ];
 
 const FALLBACK_VOICES = [
-  { id: 'en-US-AndrewMultilingualNeural', label: 'Andrew · Conversational Hinglish Male (Recommended)', rate: '+14%', pitch: '+1Hz' },
-  { id: 'en-US-AvaMultilingualNeural', label: 'Ava · Conversational Hinglish Female', rate: '+12%', pitch: '+1Hz' },
-  { id: 'hi-IN-MadhurNeural', label: 'Madhur · Crisp Hindi Male', rate: '+18%', pitch: '+2Hz' },
-  { id: 'hi-IN-SwaraNeural', label: 'Swara · Crisp Hindi Female', rate: '+16%', pitch: '+2Hz' },
-  { id: 'en-IN-PrabhatNeural', label: 'Prabhat · Indian English Male', rate: '+14%', pitch: '+1Hz' },
+  {
+    id: 'Charon',
+    label: 'Charon · Warm Founder Male (Recommended)',
+    edgeFallback: 'en-US-AndrewMultilingualNeural',
+    rate: '+14%',
+    pitch: '+1Hz',
+  },
+  {
+    id: 'Puck',
+    label: 'Puck · Energetic Young Male',
+    edgeFallback: 'hi-IN-MadhurNeural',
+    rate: '+16%',
+    pitch: '+2Hz',
+  },
+  {
+    id: 'Fenrir',
+    label: 'Fenrir · Bold & Punchy Male',
+    edgeFallback: 'en-IN-PrabhatNeural',
+    rate: '+14%',
+    pitch: '+1Hz',
+  },
+  {
+    id: 'Sulafat',
+    label: 'Sulafat · Warm Storytelling Female',
+    edgeFallback: 'en-US-AvaMultilingualNeural',
+    rate: '+12%',
+    pitch: '+1Hz',
+  },
+  {
+    id: 'Aoede',
+    label: 'Aoede · Crisp Explainer Female',
+    edgeFallback: 'hi-IN-SwaraNeural',
+    rate: '+15%',
+    pitch: '+2Hz',
+  },
+];
+
+const FALLBACK_VOICE_STYLES = [
+  { id: 'founder_explainer', label: 'Founder Explainer (Recommended)' },
+  { id: 'energetic', label: 'Energetic (Fast · Viral)' },
+  { id: 'storytelling', label: 'Storytelling' },
+  { id: 'calm', label: 'Calm Explainer' },
 ];
 
 export function useAiReelsStudio() {
@@ -73,7 +110,8 @@ export function useAiReelsStudio() {
   const [visualStyle, setVisualStyle] = useState('dark_tech');
   const [voiceName, setVoiceNameState] = useState(FALLBACK_VOICES[0].id);
   const userPickedVoiceRef = useRef(false);
-  const [voiceStyle, setVoiceStyle] = useState('energetic');
+  const [voiceStyle, setVoiceStyleState] = useState(FALLBACK_VOICE_STYLES[0].id);
+  const userPickedVoiceStyleRef = useRef(false);
   const [captions, setCaptions] = useState(true);
   const [showProgressBar, setShowProgressBar] = useState(true);
 
@@ -107,15 +145,29 @@ export function useAiReelsStudio() {
     return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_VOICES;
   }, [presetsData]);
 
+  const voiceStyles = useMemo(() => {
+    const raw = presetsData?.data?.voiceStyles;
+    return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_VOICE_STYLES;
+  }, [presetsData]);
+
   const setVoiceName = useCallback((nextVoice) => {
     userPickedVoiceRef.current = true;
     setVoiceNameState(nextVoice);
+  }, []);
+
+  const setVoiceStyle = useCallback((nextStyle) => {
+    userPickedVoiceStyleRef.current = true;
+    setVoiceStyleState(nextStyle);
   }, []);
 
   useEffect(() => {
     const firstVoice = presetsData?.data?.voices?.[0]?.id;
     if (firstVoice && !userPickedVoiceRef.current) {
       setVoiceNameState(firstVoice);
+    }
+    const firstStyle = presetsData?.data?.voiceStyles?.[0]?.id;
+    if (firstStyle && !userPickedVoiceStyleRef.current) {
+      setVoiceStyleState(firstStyle);
     }
   }, [presetsData]);
 
@@ -321,6 +373,7 @@ export function useAiReelsStudio() {
     setScenes,
     styles,
     voices,
+    voiceStyles,
     wordCount,
     estSpokenSec,
     jobStatus,

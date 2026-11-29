@@ -37,12 +37,6 @@ const DURATION_OPTIONS = [
   { value: 120, label: '120s' },
 ];
 
-const TONE_OPTIONS = [
-  { value: 'energetic', label: 'Energetic (Fast · Viral)' },
-  { value: 'storytelling', label: 'Storytelling' },
-  { value: 'suspense', label: 'Suspense / Mystery' },
-  { value: 'calm', label: 'Calm Explainer' },
-];
 
 export default function AiReelsPage() {
   const {
@@ -69,6 +63,7 @@ export default function AiReelsPage() {
     setScenes,
     styles,
     voices,
+    voiceStyles,
     wordCount,
     estSpokenSec,
     jobStatus,
@@ -284,7 +279,7 @@ export default function AiReelsPage() {
               <div>
                 <label className="flex items-center gap-1.5 text-[11px] text-muted mb-1">
                   <Mic size={11} className="text-brass" />
-                  <span>AI Voice (Free Edge TTS)</span>
+                  <span>AI Voice (Gemini TTS + Edge Fallback)</span>
                 </label>
                 <select
                   value={voiceName}
@@ -298,6 +293,9 @@ export default function AiReelsPage() {
                     </option>
                   ))}
                 </select>
+                <p className="text-[10.5px] text-muted mt-1.5">
+                  Primary: Gemini Studio TTS (1 batch call/reel) · Auto fallback: Free Edge TTS
+                </p>
               </div>
 
               <div>
@@ -308,8 +306,8 @@ export default function AiReelsPage() {
                   disabled={isRunning}
                   className="input-field text-xs py-2"
                 >
-                  {TONE_OPTIONS.map((t) => (
-                    <option key={t.value} value={t.value}>
+                  {voiceStyles.map((t) => (
+                    <option key={t.id} value={t.id}>
                       {t.label}
                     </option>
                   ))}
@@ -480,7 +478,7 @@ export default function AiReelsPage() {
                 <div className="grid grid-cols-2 gap-2 text-left pt-2 text-[11px] text-muted">
                   <div className="p-2 rounded bg-paper border border-rule flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-brass shrink-0" />
-                    <span>Edge Neural TTS (Free)</span>
+                    <span>Gemini TTS + Edge Fallback</span>
                   </div>
                   <div className="p-2 rounded bg-paper border border-rule flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-brass shrink-0" />
