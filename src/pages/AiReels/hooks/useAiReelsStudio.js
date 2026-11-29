@@ -18,8 +18,9 @@ const FALLBACK_STYLES = [
     id: 'dark_tech',
     label: 'Dark Tech',
     subtitle: 'Deep Slate · Cyan & Amber',
+    isLight: false,
+    swatches: ['#090D16', '#38BDF8', '#F59E0B'],
     bg: '#090D16',
-    cardBg: '#111827',
     accentPrimary: '#38BDF8',
     accentSecondary: '#F59E0B',
   },
@@ -27,8 +28,9 @@ const FALLBACK_STYLES = [
     id: 'midnight_emerald',
     label: 'Midnight Emerald',
     subtitle: 'Obsidian · Emerald & Lime',
+    isLight: false,
+    swatches: ['#07110E', '#10B981', '#A3E635'],
     bg: '#07110E',
-    cardBg: '#0D1F1A',
     accentPrimary: '#10B981',
     accentSecondary: '#A3E635',
   },
@@ -36,18 +38,30 @@ const FALLBACK_STYLES = [
     id: 'cyber_violet',
     label: 'Cyber Violet',
     subtitle: 'Midnight · Violet & Pink',
+    isLight: false,
+    swatches: ['#0D091A', '#A855F7', '#EC4899'],
     bg: '#0D091A',
-    cardBg: '#16102B',
     accentPrimary: '#A855F7',
     accentSecondary: '#EC4899',
+  },
+  {
+    id: 'clean_white',
+    label: 'Clean White',
+    subtitle: 'Paper White · Royal Blue & Orange',
+    isLight: true,
+    swatches: ['#F8FAFC', '#2563EB', '#EA580C'],
+    bg: '#F8FAFC',
+    accentPrimary: '#2563EB',
+    accentSecondary: '#EA580C',
   },
 ];
 
 const FALLBACK_VOICES = [
-  { id: 'hi-IN-MadhurNeural', label: 'Madhur · Hindi/Hinglish Male', rate: '+8%' },
-  { id: 'hi-IN-SwaraNeural', label: 'Swara · Hindi/Hinglish Female', rate: '+6%' },
-  { id: 'en-IN-PrabhatNeural', label: 'Prabhat · Indian English Male', rate: '+6%' },
-  { id: 'en-IN-NeerjaNeural', label: 'Neerja · Indian English Female', rate: '+6%' },
+  { id: 'en-US-AndrewMultilingualNeural', label: 'Andrew · Conversational Hinglish Male (Recommended)', rate: '+14%', pitch: '+1Hz' },
+  { id: 'en-US-AvaMultilingualNeural', label: 'Ava · Conversational Hinglish Female', rate: '+12%', pitch: '+1Hz' },
+  { id: 'hi-IN-MadhurNeural', label: 'Madhur · Crisp Hindi Male', rate: '+18%', pitch: '+2Hz' },
+  { id: 'hi-IN-SwaraNeural', label: 'Swara · Crisp Hindi Female', rate: '+16%', pitch: '+2Hz' },
+  { id: 'en-IN-PrabhatNeural', label: 'Prabhat · Indian English Male', rate: '+14%', pitch: '+1Hz' },
 ];
 
 export function useAiReelsStudio() {
@@ -57,7 +71,8 @@ export function useAiReelsStudio() {
   const [durationSeconds, setDurationSeconds] = useState(45);
 
   const [visualStyle, setVisualStyle] = useState('dark_tech');
-  const [voiceName, setVoiceName] = useState('hi-IN-MadhurNeural');
+  const [voiceName, setVoiceNameState] = useState(FALLBACK_VOICES[0].id);
+  const userPickedVoiceRef = useRef(false);
   const [voiceStyle, setVoiceStyle] = useState('energetic');
   const [captions, setCaptions] = useState(true);
   const [showProgressBar, setShowProgressBar] = useState(true);
@@ -90,6 +105,18 @@ export function useAiReelsStudio() {
   const voices = useMemo(() => {
     const raw = presetsData?.data?.voices;
     return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_VOICES;
+  }, [presetsData]);
+
+  const setVoiceName = useCallback((nextVoice) => {
+    userPickedVoiceRef.current = true;
+    setVoiceNameState(nextVoice);
+  }, []);
+
+  useEffect(() => {
+    const firstVoice = presetsData?.data?.voices?.[0]?.id;
+    if (firstVoice && !userPickedVoiceRef.current) {
+      setVoiceNameState(firstVoice);
+    }
   }, [presetsData]);
 
   const wordCount = useMemo(

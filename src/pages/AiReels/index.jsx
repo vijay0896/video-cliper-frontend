@@ -38,7 +38,7 @@ const DURATION_OPTIONS = [
 ];
 
 const TONE_OPTIONS = [
-  { value: 'energetic', label: 'Energetic Viral' },
+  { value: 'energetic', label: 'Energetic (Fast · Viral)' },
   { value: 'storytelling', label: 'Storytelling' },
   { value: 'suspense', label: 'Suspense / Mystery' },
   { value: 'calm', label: 'Calm Explainer' },
@@ -240,9 +240,13 @@ export default function AiReelsPage() {
               Visual Theme (100% Free · Remotion)
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {styles.map((theme) => {
                 const active = visualStyle === theme.id;
+                const swatches =
+                  Array.isArray(theme.swatches) && theme.swatches.length > 0
+                    ? theme.swatches
+                    : [theme.bg, theme.accentPrimary, theme.accentSecondary];
                 return (
                   <button
                     key={theme.id}
@@ -256,22 +260,20 @@ export default function AiReelsPage() {
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <span
-                        className="w-4 h-4 rounded-full border border-white/20"
-                        style={{ backgroundColor: theme.bg }}
-                      />
-                      <span
-                        className="w-4 h-4 rounded-full"
-                        style={{ backgroundColor: theme.accentPrimary }}
-                      />
-                      <span
-                        className="w-4 h-4 rounded-full"
-                        style={{ backgroundColor: theme.accentSecondary }}
-                      />
+                      {swatches.map((hex, sIdx) => (
+                        <span
+                          key={sIdx}
+                          className="w-4 h-4 rounded-full"
+                          style={{
+                            backgroundColor: hex,
+                            border: '1px solid rgba(255, 255, 255, 0.35)',
+                          }}
+                        />
+                      ))}
                     </div>
                     <div>
                       <p className="text-xs font-medium text-ink">{theme.label}</p>
-                      <p className="text-[11px] text-muted">{theme.subtitle}</p>
+                      <p className="text-[11px] text-muted leading-snug">{theme.subtitle}</p>
                     </div>
                   </button>
                 );

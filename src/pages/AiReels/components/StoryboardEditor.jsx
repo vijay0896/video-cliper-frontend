@@ -74,14 +74,33 @@ export const StoryboardEditor = ({
                 />
               </div>
 
-              <textarea
-                rows={2}
-                value={scene.narration || ''}
-                disabled={disabled}
-                onChange={(e) => onSceneFieldEdit(idx, 'narration', e.target.value)}
-                className="input-field text-xs py-1.5 resize-y"
-                placeholder="Spoken narration..."
-              />
+              <div>
+                <label className="block text-[10px] font-mono uppercase text-muted mb-1">
+                  on-screen captions (roman)
+                </label>
+                <textarea
+                  rows={2}
+                  value={scene.narration || ''}
+                  disabled={disabled}
+                  onChange={(e) => onSceneFieldEdit(idx, 'narration', e.target.value)}
+                  className="input-field text-xs py-1.5 resize-y"
+                  placeholder="Clean Roman Hinglish shown in captions..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-mono uppercase text-muted mb-1">
+                  spoken tts phonetics (optional devanagari)
+                </label>
+                <textarea
+                  rows={2}
+                  value={scene.ttsText || ''}
+                  disabled={disabled}
+                  onChange={(e) => onSceneFieldEdit(idx, 'ttsText', e.target.value)}
+                  className="input-field text-xs py-1.5 resize-y text-ink2"
+                  placeholder="Optional Devanagari/phonetic speech script for natural TTS delivery..."
+                />
+              </div>
 
               <input
                 type="text"
