@@ -20,6 +20,7 @@ import {
   Edit3,
   CheckCircle2,
   AlertCircle,
+  AtSign,
 } from 'lucide-react';
 import { useAiReelsStudio } from './hooks/useAiReelsStudio.js';
 import { StoryboardEditor } from './components/StoryboardEditor.jsx';
@@ -60,6 +61,9 @@ export default function AiReelsPage() {
     setVoiceName,
     voiceStyle,
     setVoiceStyle,
+    brandHandle,
+    setBrandHandle,
+    defaultBrandHandle,
     captions,
     setCaptions,
     showProgressBar,
@@ -419,28 +423,49 @@ export default function AiReelsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-rule">
-              <label className="flex items-center gap-2 text-xs text-ink2 cursor-pointer select-none">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-2 border-t border-rule items-start">
+              <div className="sm:col-span-6">
+                <label className="flex items-center gap-1.5 text-[11px] text-muted mb-1">
+                  <AtSign size={11} className="text-brass" />
+                  <span>Instagram / Brand Watermark</span>
+                </label>
                 <input
-                  type="checkbox"
-                  checked={captions}
+                  type="text"
+                  value={brandHandle}
                   disabled={isRunning}
-                  onChange={(e) => setCaptions(e.target.checked)}
-                  className="w-4 h-4 accent-[var(--color-accent)] cursor-pointer"
+                  onChange={(e) => setBrandHandle(e.target.value)}
+                  placeholder={defaultBrandHandle}
+                  maxLength={40}
+                  className="input-field text-xs font-mono py-2"
                 />
-                word-sync captions
-              </label>
+                <p className="text-[10.5px] text-muted mt-1">
+                  Blank rakhne par {defaultBrandHandle} (.env default) use hoga
+                </p>
+              </div>
 
-              <label className="flex items-center gap-2 text-xs text-ink2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={showProgressBar}
-                  disabled={isRunning}
-                  onChange={(e) => setShowProgressBar(e.target.checked)}
-                  className="w-4 h-4 accent-[var(--color-accent)] cursor-pointer"
-                />
-                top progress bar
-              </label>
+              <div className="sm:col-span-6 flex flex-wrap items-center gap-5 sm:pt-6">
+                <label className="flex items-center gap-2 text-xs text-ink2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={captions}
+                    disabled={isRunning}
+                    onChange={(e) => setCaptions(e.target.checked)}
+                    className="w-4 h-4 accent-[var(--color-accent)] cursor-pointer"
+                  />
+                  word-sync captions
+                </label>
+
+                <label className="flex items-center gap-2 text-xs text-ink2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showProgressBar}
+                    disabled={isRunning}
+                    onChange={(e) => setShowProgressBar(e.target.checked)}
+                    className="w-4 h-4 accent-[var(--color-accent)] cursor-pointer"
+                  />
+                  top progress bar
+                </label>
+              </div>
             </div>
           </div>
 

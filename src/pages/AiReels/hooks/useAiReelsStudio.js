@@ -122,6 +122,16 @@ const FALLBACK_VOICE_STYLES = [
   { id: 'calm', label: 'Calm Explainer' },
 ];
 
+const BRAND_HANDLE_STORAGE_KEY = 'ai_reels_brand_handle';
+
+const readStoredBrandHandle = () => {
+  try {
+    return localStorage.getItem(BRAND_HANDLE_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+};
+
 export function useAiReelsStudio() {
   const [topic, setTopic] = useState('');
   const [language, setLanguage] = useState('hinglish');
@@ -129,13 +139,17 @@ export function useAiReelsStudio() {
   const [durationSeconds, setDurationSeconds] = useState(45);
 
   const [mode, setModeState] = useState('tech_explainer');
-  const [visualStyle, setVisualStyle] = useState('dark_tech');
+  const [visualStyle, setVisualStyleState] = useState('dark_blueprint');
+  const userPickedVisualStyleRef = useRef(false);
   const [dioramaEnvironment, setDioramaEnvironment] = useState('midnight_city');
   const [worldMap, setWorldMap] = useState(null);
   const [voiceName, setVoiceNameState] = useState(FALLBACK_VOICES[0].id);
   const userPickedVoiceRef = useRef(false);
   const [voiceStyle, setVoiceStyleState] = useState(FALLBACK_VOICE_STYLES[0].id);
   const userPickedVoiceStyleRef = useRef(false);
+  const initialStoredBrand = readStoredBrandHandle();
+  const [brandHandle, setBrandHandleState] = useState(initialStoredBrand);
+  const userEditedBrandRef = useRef(Boolean(initialStoredBrand));
   const [captions, setCaptions] = useState(true);
   const [showProgressBar, setShowProgressBar] = useState(true);
 
@@ -185,6 +199,27 @@ export function useAiReelsStudio() {
     return Array.isArray(raw) && raw.length > 0 ? raw : FALLBACK_VOICE_STYLES;
   }, [presetsData]);
 
+  const defaultBrandHandle = presetsData?.data?.defaultBrandHandle || '@traced.system';
+
+  const setVisualStyle = useCallback((nextStyle) => {
+    userPickedVisualStyleRef.current = true;
+    setVisualStyleState(nextStyle);
+  }, []);
+
+  const setBrandHandle = useCallback((nextHandle) => {
+    userEditedBrandRef.current = true;
+    setBrandHandleState(nextHandle);
+    try {
+      if (nextHandle && nextHandle.trim()) {
+        localStorage.setItem(BRAND_HANDLE_STORAGE_KEY, nextHandle.trim());
+      } else {
+        localStorage.removeItem(BRAND_HANDLE_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const setVoiceName = useCallback((nextVoice) => {
     userPickedVoiceRef.current = true;
     setVoiceNameState(nextVoice);
@@ -196,6 +231,14 @@ export function useAiReelsStudio() {
   }, []);
 
   useEffect(() => {
+    const defaultTheme = presetsData?.data?.defaultVisualStyle;
+    if (defaultTheme && !userPickedVisualStyleRef.current) {
+      setVisualStyleState(defaultTheme);
+    }
+    const presetBrand = presetsData?.data?.defaultBrandHandle;
+    if (presetBrand && !userEditedBrandRef.current) {
+      setBrandHandleState(presetBrand);
+    }
     const firstVoice = presetsData?.data?.voices?.[0]?.id;
     if (firstVoice && !userPickedVoiceRef.current) {
       setVoiceNameState(firstVoice);
@@ -263,6 +306,7 @@ export function useAiReelsStudio() {
         durationSeconds,
         language,
         tone: voiceStyle,
+        brandHandle: brandHandle.trim() || undefined,
       }).unwrap();
       if (res?.data?.script) {
         setScript(res.data.script);
@@ -272,7 +316,7 @@ export function useAiReelsStudio() {
     } catch (err) {
       toast.error(err?.data?.message || 'Failed to generate script');
     }
-  }, [topic, durationSeconds, language, voiceStyle, generateScript]);
+  }, [topic, durationSeconds, language, voiceStyle, brandHandle, generateScript]);
 
   const handleBuildStoryboard = useCallback(async () => {
     if (!script.trim() || script.trim().length < 15) {
@@ -287,6 +331,7 @@ export function useAiReelsStudio() {
         mode,
         visualStyle,
         dioramaEnvironment,
+        brandHandle: brandHandle.trim() || undefined,
       }).unwrap();
       const data = res?.data;
       if (data?.scenes?.length) {
@@ -301,7 +346,7 @@ export function useAiReelsStudio() {
     } catch (err) {
       toast.error(err?.data?.message || 'Failed to plan storyboard');
     }
-  }, [script, durationSeconds, language, mode, visualStyle, dioramaEnvironment, createStoryboard]);
+  }, [script, durationSeconds, language, mode, visualStyle, dioramaEnvironment, brandHandle, createStoryboard]);
 
   const handleSceneFieldEdit = useCallback((idx, field, value) => {
     setScenes((prev) =>
@@ -380,6 +425,7 @@ export function useAiReelsStudio() {
         dioramaEnvironment,
         voiceName,
         voiceStyle,
+        brandHandle: brandHandle.trim() || undefined,
         captions,
         showProgressBar,
       }).unwrap();
@@ -409,6 +455,7 @@ export function useAiReelsStudio() {
     dioramaEnvironment,
     voiceName,
     voiceStyle,
+    brandHandle,
     captions,
     showProgressBar,
     generateReel,
@@ -446,6 +493,9 @@ export function useAiReelsStudio() {
     setVoiceName,
     voiceStyle,
     setVoiceStyle,
+    brandHandle,
+    setBrandHandle,
+    defaultBrandHandle,
     captions,
     setCaptions,
     showProgressBar,
