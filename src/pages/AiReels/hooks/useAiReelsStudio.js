@@ -155,6 +155,7 @@ export function useAiReelsStudio() {
 
   const [reelTitle, setReelTitle] = useState('');
   const [hookText, setHookText] = useState('');
+  const [codeChallenge, setCodeChallenge] = useState(null);
   const [scenes, setScenes] = useState([]);
 
   const [jobId, setJobId] = useState(null);
@@ -187,6 +188,7 @@ export function useAiReelsStudio() {
     setModeState(nextMode);
     setScenes([]);
     setWorldMap(null);
+    setCodeChallenge(null);
   }, []);
 
   const voices = useMemo(() => {
@@ -306,6 +308,7 @@ export function useAiReelsStudio() {
         durationSeconds,
         language,
         tone: voiceStyle,
+        mode,
         brandHandle: brandHandle.trim() || undefined,
       }).unwrap();
       if (res?.data?.script) {
@@ -316,7 +319,7 @@ export function useAiReelsStudio() {
     } catch (err) {
       toast.error(err?.data?.message || 'Failed to generate script');
     }
-  }, [topic, durationSeconds, language, voiceStyle, brandHandle, generateScript]);
+  }, [topic, durationSeconds, language, voiceStyle, mode, brandHandle, generateScript]);
 
   const handleBuildStoryboard = useCallback(async () => {
     if (!script.trim() || script.trim().length < 15) {
@@ -338,6 +341,7 @@ export function useAiReelsStudio() {
         setReelTitle(data.title || '');
         setHookText(data.hookText || '');
         setWorldMap(data.worldMap || null);
+        setCodeChallenge(data.codeChallenge || null);
         setScenes(data.scenes);
         toast.success(
           `Planned ${data.scenes.length} ${mode === 'isometric_3d' ? '3D Isometric' : 'Remotion'} scenes`
@@ -418,6 +422,7 @@ export function useAiReelsStudio() {
         hookText: hookText.trim() || undefined,
         scenes: scenes.length > 0 ? scenes : undefined,
         worldMap: mode === 'isometric_3d' && worldMap ? worldMap : undefined,
+        codeChallenge: mode === 'code_challenge' && codeChallenge ? codeChallenge : undefined,
         durationSeconds,
         language,
         mode,
@@ -446,6 +451,7 @@ export function useAiReelsStudio() {
     script,
     scenes,
     worldMap,
+    codeChallenge,
     reelTitle,
     hookText,
     durationSeconds,

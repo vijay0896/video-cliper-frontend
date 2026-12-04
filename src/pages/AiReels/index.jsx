@@ -247,7 +247,7 @@ export default function AiReelsPage() {
               Reel Animation Style (100% Free)
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
                 disabled={isRunning}
@@ -288,6 +288,28 @@ export default function AiReelsPage() {
                 </div>
                 <p className="text-[11px] text-muted leading-snug">
                   Low-poly 3D stage, moving packets/buckets & floating HUD
+                </p>
+              </button>
+
+              <button
+                type="button"
+                disabled={isRunning}
+                onClick={() => setMode('code_challenge')}
+                className={`text-left p-3.5 rounded-card border transition-all cursor-pointer space-y-1.5 ${
+                  mode === 'code_challenge'
+                    ? 'border-brass bg-brass/10'
+                    : 'border-rule bg-paper hover:border-rule2'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-ink flex items-center gap-1.5">
+                    <Terminal size={13} className="text-brass" />
+                    Code Challenge Quiz
+                  </span>
+                  <span className="badge-brass text-[9.5px] py-0.5 px-1.5">VIRAL QUIZ</span>
+                </div>
+                <p className="text-[11px] text-muted leading-snug">
+                  Dark code snippet, A/B/C/D options & 5s comment countdown
                 </p>
               </button>
             </div>
